@@ -54,31 +54,28 @@ function manageWolves(player, shouldSit) {
         maxDistance: 50
     });
 
-    // Filtrar lobos manualmente para ser más robustos
+    // Filtrar lobos manualmente
     const wolves = entities.filter(e => e.typeId === "minecraft:wolf");
 
     let count = 0;
     let totalWolves = wolves.length;
     let ownedByPlayer = 0;
-    let notTameable = 0;
+    let lastCheckedOwnerId = "ninguno";
 
     for (const wolf of wolves) {
         const tameable = wolf.getComponent("minecraft:tameable");
 
-        if (!tameable) {
-            notTameable++;
-            continue;
-        }
+        if (!tameable) continue;
 
-        // En algunas versiones puede ser tamedToPlayerId o tamedToPlayer.id
-        const ownerId = tameable.tamedToPlayerId;
+        // Intentar obtener el ID del dueño de varias formas para mayor compatibilidad
+        const ownerId = tameable.tamedToPlayerId || tameable.tamedToPlayer?.id;
 
-        // Debug: Si el usuario tiene problemas, esto ayudará a identificar por qué
-        if (!ownerId) {
-            continue;
-        }
+        if (!ownerId) continue;
 
-        if (ownerId !== player.id) {
+        lastCheckedOwnerId = ownerId;
+
+        // Comparación robusta convirtiendo ambos a String
+        if (String(ownerId) !== String(player.id)) {
             continue;
         }
 
@@ -99,9 +96,10 @@ function manageWolves(player, shouldSit) {
         if (totalWolves === 0) {
             player.sendMessage("§eNo se encontró ningún lobo en 50 bloques.");
         } else if (ownedByPlayer === 0) {
-            player.sendMessage("§eSe encontraron " + totalWolves + " lobos, pero ninguno te pertenece (ID: " + player.id.substring(0,8) + "...).");
+            player.sendMessage("§eSe encontraron " + totalWolves + " lobos, pero ninguno te pertenece.");
+            player.sendMessage("§8[Debug] Tu ID: " + player.id + " | Dueño detectado: " + lastCheckedOwnerId);
         } else {
-            player.sendMessage("§eTus lobos ya están en el estado deseado o hubo un error.");
+            player.sendMessage("§eTus lobos ya están en el estado deseado.");
         }
     } else {
         const accion = shouldSit ? "§2sentados" : "§alevantados";

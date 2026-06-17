@@ -9,7 +9,7 @@
     ],
     "unlock": [
       {
-        "context": "AlwaysEnabled"
+        "item": "minecraft:bone"
       }
     ],
     "pattern": [
