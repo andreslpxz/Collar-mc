@@ -1,0 +1,42 @@
+{
+    "format_version": 2,
+    "metadata": {
+        "authors": ["Ink"],
+        "product_type": "addon"
+    },
+    "header": {
+        "name": "Wolf Master Tool BP",
+        "description": "Herramienta para gestionar lobos - BP",
+        "uuid": "f64add49-6ead-41bb-8bb7-9a76f58f5594",
+        "version": [1, 0, 2],
+        "min_engine_version": [1, 21, 0]
+    },
+    "modules": [
+        {
+            "type": "data",
+            "uuid": "5c9b8b2e-7d6a-4c9f-8e1d-3b2a1c0d9e8f",
+            "version": [1, 0, 2]
+        },
+        {
+            "type": "script",
+            "language": "javascript",
+            "uuid": "c2bdb0ce-5439-40dc-97ba-8f02477a4239",
+            "version": [1, 0, 2],
+            "entry": "scripts/main.js"
+        }
+    ],
+    "dependencies": [
+        {
+            "module_name": "@minecraft/server",
+            "version": "2.5.0"
+        },
+        {
+            "module_name": "@minecraft/server-ui",
+            "version": "2.0.0"
+        },
+        {
+            "uuid": "ecff98fd-9ddf-4245-b21f-12c8362f6354",
+            "version": [1, 0, 2]
+        }
+    ]
+}
