@@ -1,0 +1,25 @@
+{
+  "format_version": "1.21.10",
+  "minecraft:recipe_shaped": {
+    "description": {
+      "identifier": "tutorial:collar_domador_recipe"
+    },
+    "tags": [ "crafting_table" ],
+    "pattern": [
+      "RGR",
+      "LBL",
+      " O "
+    ],
+    "key": {
+      "R": { "item": "minecraft:red_dye" },
+      "G": { "item": "minecraft:gold_nugget" },
+      "L": { "item": "minecraft:leather" },
+      "B": { "item": "minecraft:bone" },
+      "O": { "item": "minecraft:orange_dye" }
+    },
+    "result": {
+      "item": "tutorial:collar_domador",
+      "count": 1
+    }
+  }
+}

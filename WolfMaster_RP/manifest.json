@@ -1,0 +1,21 @@
+{
+    "format_version": 2,
+    "header": {
+        "description": "Herramienta para gestionar lobos - RP",
+        "name": "Wolf Master Tool RP",
+        "uuid": "ecff98fd-9ddf-4245-b21f-12c8362f6354",
+        "version": [1, 0, 0],
+        "min_engine_version": [1, 21, 0]
+    },
+    "modules": [
+        {
+            "description": "Resource pack module",
+            "type": "resources",
+            "uuid": "c73336aa-6d64-4887-921f-225fc5bf149e",
+            "version": [1, 0, 0]
+        }
+    ],
+    "metadata": {
+        "authors": ["Ink"]
+    }
+}

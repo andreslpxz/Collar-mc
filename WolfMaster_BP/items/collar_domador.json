@@ -1,0 +1,19 @@
+{
+  "format_version": "1.21.10",
+  "minecraft:item": {
+    "description": {
+      "identifier": "tutorial:collar_domador",
+      "menu_category": {
+        "category": "equipment"
+      }
+    },
+    "components": {
+      "minecraft:icon": "collar_domador",
+      "minecraft:display_name": {
+        "value": "item.tutorial:collar_domador.name"
+      },
+      "minecraft:stack_size": 1,
+      "minecraft:hand_equipped": true
+    }
+  }
+}
