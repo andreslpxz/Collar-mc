@@ -14,14 +14,14 @@ world.beforeEvents.itemUse.subscribe((event) => {
 
     if (now - lastUse < COOLDOWN_TIME) {
         const remaining = Math.ceil((COOLDOWN_TIME - (now - lastUse)) / 1000);
-        player.sendMessage(`§cEspera ${remaining}s para volver a usar el collar.`);
+        player.sendMessage("§cEspera " + remaining + "s para volver a usar el collar.");
         event.cancel = true;
         return;
     }
 
     event.cancel = true;
 
-    // Abrir menú en el siguiente tick (fuera de beforeEvents = modo escritura)
+    // Abrir menú en el siguiente tick
     system.run(() => {
         openTamerMenu(player);
     });
@@ -41,7 +41,6 @@ function openTamerMenu(player) {
 
         const shouldSit = response.selection === 0;
 
-        // Ejecutar en system.run para garantizar modo escritura
         system.run(() => {
             manageWolves(player, shouldSit);
         });
@@ -49,51 +48,63 @@ function openTamerMenu(player) {
 }
 
 function manageWolves(player, shouldSit) {
-    const wolves = player.dimension.getEntities({
-        type: "minecraft:wolf",
+    // Buscar todas las entidades en el radio
+    const entities = player.dimension.getEntities({
         location: player.location,
         maxDistance: 50
     });
 
+    // Filtrar lobos manualmente para ser más robustos
+    const wolves = entities.filter(e => e.typeId === "minecraft:wolf");
+
     let count = 0;
+    let totalWolves = wolves.length;
+    let ownedByPlayer = 0;
+    let notTameable = 0;
 
     for (const wolf of wolves) {
-        // Verificar dueño con tamedToPlayerId (API v2.x)
         const tameable = wolf.getComponent("minecraft:tameable");
-        if (!tameable) continue;
 
-        let ownerId;
-        try {
-            ownerId = tameable.tamedToPlayerId;
-        } catch (e) {
+        if (!tameable) {
+            notTameable++;
             continue;
         }
 
-        // Si no está domado (undefined/null), saltar
-        if (!ownerId) continue;
-        // Si el dueño no es el jugador actual, saltar
-        if (ownerId !== player.id) continue;
+        // En algunas versiones puede ser tamedToPlayerId o tamedToPlayer.id
+        const ownerId = tameable.tamedToPlayerId;
 
-        // Controlar estado sentado via EntitySittableComponent
+        // Debug: Si el usuario tiene problemas, esto ayudará a identificar por qué
+        if (!ownerId) {
+            continue;
+        }
+
+        if (ownerId !== player.id) {
+            continue;
+        }
+
+        ownedByPlayer++;
+
         const sittable = wolf.getComponent("minecraft:sittable");
         if (!sittable) continue;
 
         try {
-            // isSitting es una propiedad con getter y setter en API v2.x
             sittable.isSitting = shouldSit;
             count++;
         } catch (e) {
-            // En algunas versiones isSitting puede ser de solo lectura
-            // No hay alternativa sin runCommand para el lobo vanilla
-            // Solo contamos para dar feedback al jugador
-            count++;
+            console.warn("Error setting isSitting: " + e);
         }
     }
 
     if (count === 0) {
-        player.sendMessage("§eNo se encontraron lobos tuyos cerca (radio 50 bloques).");
+        if (totalWolves === 0) {
+            player.sendMessage("§eNo se encontró ningún lobo en 50 bloques.");
+        } else if (ownedByPlayer === 0) {
+            player.sendMessage("§eSe encontraron " + totalWolves + " lobos, pero ninguno te pertenece (ID: " + player.id.substring(0,8) + "...).");
+        } else {
+            player.sendMessage("§eTus lobos ya están en el estado deseado o hubo un error.");
+        }
     } else {
         const accion = shouldSit ? "§2sentados" : "§alevantados";
-        player.sendMessage(`§bCollar: ${count} lobos ${accion}.`);
+        player.sendMessage("§b¡Éxito! " + count + " lobos " + accion + ".");
     }
 }
